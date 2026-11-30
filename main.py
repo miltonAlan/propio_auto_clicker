@@ -577,6 +577,7 @@ def audios_health_check():
             for i in range(1, 6):
                 pyautogui.hotkey("ctrl", str(i))
                 pyautogui.hotkey("ctrl", "r")
+                time.sleep(0.3)
 
 def log(action):
     print(f"[{datetime.now().strftime('%H:%M:%S')}] {action}")
