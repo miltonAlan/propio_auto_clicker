@@ -10,8 +10,8 @@ def taking_notes():
     pasos = [
         ("dead point click", (2679, 1066)),
         ("Chrome icon", (1569, 1063)),
-        ("inside chrome", (1675, 975)),   # ajusta si hace falta
-        ("Chrome Tab VSCode", (2496, 17)),
+        ("inside chrome", (1675, 975)),
+        # ("Chrome Tab VSCode", (2496, 17)),
         ("inside VSCode", (2728, 950))
     ]
 
@@ -19,6 +19,9 @@ def taking_notes():
         pyautogui.moveTo(x, y)
         pyautogui.click()
     
+        if nombre == "inside chrome":
+            pyautogui.hotkey('ctrl', '1')
+            
     pyautogui.scroll(-400)
 
 def newTab():
