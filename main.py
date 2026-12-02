@@ -587,7 +587,7 @@ def log(action):
 
 contador_alerta = 0
 
-def alerta_visual(duracion=1000, color="#EEFA00"):
+def alerta_visual(duracion=1000, color="#EEFA00", pausas_activas=False):
     global contador_alerta
 
     ventana = tk.Tk()
@@ -611,11 +611,11 @@ def alerta_visual(duracion=1000, color="#EEFA00"):
         fg="black",
         bg=color
     )
+    if pausas_activas:
+        etiqueta.place(relx=0.5, rely=0.5, anchor="center")
 
-    etiqueta.place(relx=0.5, rely=0.5, anchor="center")
-
-    # Incrementar contador para la siguiente invocación
-    contador_alerta += 1
+        # Incrementar contador para la siguiente invocación
+        contador_alerta += 1
 
     ventana.after(duracion, ventana.destroy)
     ventana.mainloop()
@@ -623,7 +623,7 @@ def alerta_visual(duracion=1000, color="#EEFA00"):
 def pausas_activas():
     while True:
         time.sleep(45 * 60)  # Esperar 45 minutos
-        alerta_visual(duracion=30000, color="#00BFFF") #30 segundos
+        alerta_visual(duracion=30000, color="#00BFFF", pausas_activas=True) #30 segundos
 
 def on_press(key):
     try:
