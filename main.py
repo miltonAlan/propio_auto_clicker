@@ -593,6 +593,10 @@ def deepL():
     ventana_deepl.attributes("-topmost", True)
     ventana_deepl.attributes("-alpha", transparencia)
 
+    # Configurar color transparente
+    ventana_deepl.configure(bg="magenta")
+    ventana_deepl.wm_attributes("-transparentcolor", "magenta")
+
     # Coordenadas del rectángulo
     ventana_deepl.geometry("996x950+1412+100")
 
@@ -605,6 +609,20 @@ def deepL():
         highlightthickness=0
     )
     canvas.pack()
+
+    # Crear agujero circular transparente
+    x = 2402 - 1412
+    y = 980 - 100
+    radio = 5
+
+    canvas.create_oval(
+        x - radio,
+        y - radio,
+        x + radio,
+        y + radio,
+        fill="magenta",
+        outline="magenta"
+    )
 
     ventana_deepl.update()
     
@@ -741,8 +759,8 @@ def on_press(key):
         if key.char == ';':
             log("; - edge")
             pyautogui.press('backspace')   
-            destruir_deepl()
             edge()
+            destruir_deepl()
 
         if key.char == ']':
             log("] - deepL")
