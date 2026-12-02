@@ -585,9 +585,11 @@ def audios_health_check():
 def log(action):
     print(f"[{datetime.now().strftime('%H:%M:%S')}] {action}")
 
-
+contador_alerta = 0
 
 def alerta_visual(duracion=1000, color="#EEFA00"):
+    global contador_alerta
+
     ventana = tk.Tk()
     ventana.overrideredirect(True)
     ventana.attributes("-topmost", True)
@@ -601,15 +603,27 @@ def alerta_visual(duracion=1000, color="#EEFA00"):
 
     ventana.geometry(f"{pantalla_ancho}x{pantalla_alto}+0+0")
 
+    # Número grande en el centro
+    etiqueta = tk.Label(
+        ventana,
+        text=str(contador_alerta),
+        font=("Arial", 400, "bold"),
+        fg="black",
+        bg=color
+    )
+
+    etiqueta.place(relx=0.5, rely=0.5, anchor="center")
+
+    # Incrementar contador para la siguiente invocación
+    contador_alerta += 1
+
     ventana.after(duracion, ventana.destroy)
     ventana.mainloop()
-
-
 
 def pausas_activas():
     while True:
         time.sleep(45 * 60)  # Esperar 45 minutos
-        alerta_visual(duracion=60000, color="#00BFFF")
+        alerta_visual(duracion=30000, color="#00BFFF") #30 segundos
 
 def on_press(key):
     try:
