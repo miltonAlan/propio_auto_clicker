@@ -560,7 +560,7 @@ def deepL():
     global ventana_deepl
     transparencia=0.5
     # Destruir recuadro anterior si existe
-    destruir_deepl()
+    # destruir_deepl()
     pasos = [
         ("dead point click", (2679, 1066)),
         ("edge", (1531, 1063)),
@@ -571,7 +571,11 @@ def deepL():
     for nombre, (x, y) in pasos:
         pyautogui.moveTo(x, y)
 
+        # if nombre == "dead point inside edge":
+                
         if nombre == "3x click":
+            time.sleep(0.1)
+            destruir_deepl()
             pyautogui.mouseDown(button='left')
 
             pyautogui.moveRel(0, -400, duration=0.2)
@@ -765,6 +769,7 @@ def on_press(key):
         if key.char == ']':
             log("] - deepL")
             pyautogui.press('backspace')   
+            # edge()
             deepL()
 
         if key.char == '[':
