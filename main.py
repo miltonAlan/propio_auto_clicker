@@ -539,7 +539,28 @@ def close_call_video():
             time.sleep(0.1)
             pyautogui.hotkey('ctrl', '4')
 
+import tkinter as tk
+import pyautogui
+import time
+
+ventana_deepl = None
+
+def destruir_deepl():
+    global ventana_deepl
+
+    if ventana_deepl is not None:
+        try:
+            ventana_deepl.destroy()
+        except:
+            pass
+
+        ventana_deepl = None
+        
 def deepL():
+    global ventana_deepl
+    transparencia=0.5
+    # Destruir recuadro anterior si existe
+    destruir_deepl()
     pasos = [
         ("dead point click", (2679, 1066)),
         ("edge", (1531, 1063)),
@@ -551,21 +572,42 @@ def deepL():
         pyautogui.moveTo(x, y)
 
         if nombre == "3x click":
-            pyautogui.mouseDown(button='left')  # mantiene presionado
+            pyautogui.mouseDown(button='left')
 
-            # mover SIN soltar el click
             pyautogui.moveRel(0, -400, duration=0.2)
             pyautogui.moveRel(-925, 0, duration=0.2)
 
-            pyautogui.mouseUp(button='left')  # suelta recién al final
+            pyautogui.mouseUp(button='left')
 
         else:
             pyautogui.click()
 
         time.sleep(0.1)
-    # boton traducir deepL
+
+    # Botón traducir DeepL
     pyautogui.click(1530, 346)
 
+    # Crear rectángulo después del último click
+    ventana_deepl = tk.Tk()
+    ventana_deepl.overrideredirect(True)
+    ventana_deepl.attributes("-topmost", True)
+    ventana_deepl.attributes("-alpha", transparencia)
+
+    # Coordenadas del rectángulo
+    ventana_deepl.geometry("996x950+1412+100")
+
+    # Dibujar rectángulo
+    canvas = tk.Canvas(
+        ventana_deepl,
+        width=996,
+        height=950,
+        bg="black",
+        highlightthickness=0
+    )
+    canvas.pack()
+
+    ventana_deepl.update()
+    
 def audios_health_check():
     pasos = [
         ("dead point click", (2679, 1066)),
@@ -699,6 +741,7 @@ def on_press(key):
         if key.char == ';':
             log("; - edge")
             pyautogui.press('backspace')   
+            destruir_deepl()
             edge()
 
         if key.char == ']':
