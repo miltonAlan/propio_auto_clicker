@@ -102,6 +102,9 @@ def hangUpLEP():
 
         if nombre == "inside":
             pyautogui.hotkey('ctrl', '5')
+        
+        if nombre == "x":
+            time.sleep(0.3)
 
 def music_mode_ON():
     pasos = [
