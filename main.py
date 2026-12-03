@@ -561,9 +561,11 @@ def destruir_deepl():
         
 def deepL():
     global ventana_deepl
-    transparencia=0.5
-    # Destruir recuadro anterior si existe
-    # destruir_deepl()
+    
+    if datetime.now().hour >= 17:
+        transparencia = 0.5
+    else:
+        transparencia = 0
     pasos = [
         ("dead point click", (2679, 1066)),
         ("edge", (1531, 1063)),
@@ -574,8 +576,6 @@ def deepL():
     for nombre, (x, y) in pasos:
         pyautogui.moveTo(x, y)
 
-        # if nombre == "dead point inside edge":
-                
         if nombre == "3x click":
             time.sleep(0.1)
             destruir_deepl()
