@@ -14,14 +14,19 @@ def clicker():
     pasos = [
         ("dead point click", (2679, 1066)),
         ("edge", (1531, 1063)), 
-        # ("tres puntitos", (1821, 200)),
-        # ("confirmar", (2204, 701)),
-        # ("cierro dialogo", (2402, 417)),
+        ("tres puntitos", (1821, 200)),
+        ("grabar y transcribir", (2033, 776)),
+        ("iniciar transcripcion", (2030, 917)),
+        ("confirmar", (2204, 701)),
+        ("cierro dialogo", (2199, 686)),        
+        ("siga la trancripcion", (2405, 408)),        
+
     ]
 
     for nombre, (x, y) in pasos:
         pyautogui.moveTo(x, y)
         pyautogui.click()
+        time.sleep(0.5)
         
     #     if nombre == "tres puntitos": 
     #         for _ in range(6):
@@ -32,10 +37,10 @@ def clicker():
     #         pyautogui.press('down')
     #         time.sleep(0.5)
     #         pyautogui.press('enter')
-    pyautogui.moveTo(1908, 26)
-    pyautogui.mouseDown()
-    pyautogui.moveTo(1366, 441, duration=1)
-    pyautogui.mouseUp()   
+    # pyautogui.moveTo(1908, 26)
+    # pyautogui.mouseDown()
+    # pyautogui.moveTo(1366, 441, duration=1)
+    # pyautogui.mouseUp()   
 
 def check_all_pages():
     pasos = [
@@ -150,11 +155,10 @@ def edge_setup():
         ("continue on browser", (1923, 612)),
         ("unirse ahora", (2174, 938)),
         ("tres puntitos", (1821, 200)),
-        # ("grabar y transcribir", (2039, 701)),
-        # ("iniciar transcripcion", (1967, 825)),
+        ("grabar y transcribir", (2033, 776)),
+        ("iniciar transcripcion", (2030, 917)),
         ("confirmar", (2204, 701)),
-        # ("extender panel transcripcion", (1884, 683)),
-        ("cierro dialogo", (2402, 417)),
+        ("siga la trancripcion...", (2405, 408)),   
     ]
 
     for nombre, (x, y) in pasos:
@@ -170,16 +174,15 @@ def edge_setup():
             pyautogui.scroll(-500)
         if nombre == "unirse ahora": 
             time.sleep(20)
-        if nombre == "tres puntitos": 
-            for _ in range(6):
-                pyautogui.press('down')
-                time.sleep(0.5)
-            pyautogui.press('enter')
-            time.sleep(0.5)
-            pyautogui.press('down')
-            time.sleep(0.5)
-            pyautogui.press('enter')
-            time.sleep(1)
+        # if nombre == "tres puntitos": 
+        #     for _ in range(6):
+        #         pyautogui.press('down')
+        #         time.sleep(0.5)
+        #     pyautogui.press('enter')
+        #     time.sleep(0.5)
+        #     pyautogui.press('down')
+        #     time.sleep(0.5)
+        #     pyautogui.press('enter')
         if nombre == "confirmar": 
             # posicionamos el navegador 
             # taking_notes()
@@ -187,6 +190,7 @@ def edge_setup():
             pyautogui.mouseDown()
             pyautogui.moveTo(1366, 441, duration=1)
             pyautogui.mouseUp()      
+            time.sleep(3)
             
             
 

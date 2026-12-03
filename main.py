@@ -10,8 +10,8 @@ def taking_notes():
     pasos = [
         ("dead point click", (2679, 1066)),
         ("Chrome icon", (1569, 1063)),
-        ("inside chrome", (1675, 975)),   # ajusta si hace falta
-        ("Chrome Tab VSCode", (2496, 17)),
+        ("inside chrome", (1675, 975)),
+        # ("Chrome Tab VSCode", (2496, 17)),
         ("inside VSCode", (2728, 950))
     ]
 
@@ -19,6 +19,9 @@ def taking_notes():
         pyautogui.moveTo(x, y)
         pyautogui.click()
     
+        if nombre == "inside chrome":
+            pyautogui.hotkey('ctrl', '1')
+            
     pyautogui.scroll(-400)
 
 def newTab():
@@ -99,6 +102,9 @@ def hangUpLEP():
 
         if nombre == "inside":
             pyautogui.hotkey('ctrl', '5')
+        
+        if nombre == "x":
+            time.sleep(0.3)
 
 def music_mode_ON():
     pasos = [
@@ -177,13 +183,15 @@ def back_to_business():
     pasos = [
         ("dead point click", (2679, 1066)),
         ("Chrome icon", (1569, 1063)),
-        ("inside chrome", (1675, 975)), 
+        ("inside chrome", (1732, 977)), 
     ]
 
-    # for nombre, (x, y) in pasos:
+    for nombre, (x, y) in pasos:
+        pyautogui.moveTo(x, y)
+        pyautogui.click()
 
-    taking_notes()
-    pyautogui.hotkey('ctrl', 'tab')
+    # taking_notes()
+    # pyautogui.hotkey('ctrl', 'tab')
 
 def back_to_portal():
     pasos = [
@@ -534,7 +542,28 @@ def close_call_video():
             time.sleep(0.1)
             pyautogui.hotkey('ctrl', '4')
 
+import tkinter as tk
+import pyautogui
+import time
+
+ventana_deepl = None
+
+def destruir_deepl():
+    global ventana_deepl
+
+    if ventana_deepl is not None:
+        try:
+            ventana_deepl.destroy()
+        except:
+            pass
+
+        ventana_deepl = None
+        
 def deepL():
+    global ventana_deepl
+    transparencia=0.5
+    # Destruir recuadro anterior si existe
+    # destruir_deepl()
     pasos = [
         ("dead point click", (2679, 1066)),
         ("edge", (1531, 1063)),
@@ -545,22 +574,65 @@ def deepL():
     for nombre, (x, y) in pasos:
         pyautogui.moveTo(x, y)
 
+        # if nombre == "dead point inside edge":
+                
         if nombre == "3x click":
-            pyautogui.mouseDown(button='left')  # mantiene presionado
+            time.sleep(0.1)
+            destruir_deepl()
+            pyautogui.mouseDown(button='left')
 
-            # mover SIN soltar el click
             pyautogui.moveRel(0, -400, duration=0.2)
             pyautogui.moveRel(-925, 0, duration=0.2)
 
-            pyautogui.mouseUp(button='left')  # suelta recién al final
+            pyautogui.mouseUp(button='left')
 
         else:
             pyautogui.click()
 
         time.sleep(0.1)
-    # boton traducir deepL
+
+    # Botón traducir DeepL
     pyautogui.click(1530, 346)
 
+    # Crear rectángulo después del último click
+    ventana_deepl = tk.Tk()
+    ventana_deepl.overrideredirect(True)
+    ventana_deepl.attributes("-topmost", True)
+    ventana_deepl.attributes("-alpha", transparencia)
+
+    # Configurar color transparente
+    ventana_deepl.configure(bg="magenta")
+    ventana_deepl.wm_attributes("-transparentcolor", "magenta")
+
+    # Coordenadas del rectángulo
+    ventana_deepl.geometry("996x950+1412+100")
+
+    # Dibujar rectángulo
+    canvas = tk.Canvas(
+        ventana_deepl,
+        width=996,
+        height=950,
+        bg="black",
+        highlightthickness=0
+    )
+    canvas.pack()
+
+    # Crear agujero circular transparente
+    x = 2402 - 1412
+    y = 980 - 100
+    radio = 5
+
+    canvas.create_oval(
+        x - radio,
+        y - radio,
+        x + radio,
+        y + radio,
+        fill="magenta",
+        outline="magenta"
+    )
+
+    ventana_deepl.update()
+    
 def audios_health_check():
     pasos = [
         ("dead point click", (2679, 1066)),
@@ -575,13 +647,16 @@ def audios_health_check():
             for i in range(1, 6):
                 pyautogui.hotkey("ctrl", str(i))
                 pyautogui.hotkey("ctrl", "r")
+                time.sleep(0.3)
 
 def log(action):
     print(f"[{datetime.now().strftime('%H:%M:%S')}] {action}")
 
+contador_alerta = 0
 
+def alerta_visual(duracion=1000, color="#EEFA00", pausas_activas=False):
+    global contador_alerta
 
-def alerta_visual(duracion=1000, color="#EEFA00"):
     ventana = tk.Tk()
     ventana.overrideredirect(True)
     ventana.attributes("-topmost", True)
@@ -595,15 +670,27 @@ def alerta_visual(duracion=1000, color="#EEFA00"):
 
     ventana.geometry(f"{pantalla_ancho}x{pantalla_alto}+0+0")
 
+    # Número grande en el centro
+    etiqueta = tk.Label(
+        ventana,
+        text=str(contador_alerta),
+        font=("Arial", 400, "bold"),
+        fg="black",
+        bg=color
+    )
+    if pausas_activas:
+        etiqueta.place(relx=0.5, rely=0.5, anchor="center")
+
+        # Incrementar contador para la siguiente invocación
+        contador_alerta += 1
+
     ventana.after(duracion, ventana.destroy)
     ventana.mainloop()
-
-
 
 def pausas_activas():
     while True:
         time.sleep(45 * 60)  # Esperar 45 minutos
-        alerta_visual(duracion=60000, color="#00BFFF")
+        alerta_visual(duracion=30000, color="#00BFFF", pausas_activas=True) #30 segundos
 
 def on_press(key):
     try:
@@ -680,10 +767,12 @@ def on_press(key):
             log("; - edge")
             pyautogui.press('backspace')   
             edge()
+            destruir_deepl()
 
         if key.char == ']':
             log("] - deepL")
             pyautogui.press('backspace')   
+            # edge()
             deepL()
 
         if key.char == '[':
