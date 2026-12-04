@@ -227,7 +227,9 @@ def dial_out():
 
     pyautogui.hotkey('ctrl', 'c')
     time.sleep(0.1)
-
+    
+    volume_down(2)
+    
     for nombre, (x, y) in pasos:
         pyautogui.moveTo(x, y)
         pyautogui.click()
@@ -516,7 +518,7 @@ def close_call_audio():
             time.sleep(1)
             
         if nombre == "successfully":
-            time.sleep(0.3)
+            time.sleep(0.6)
             pyautogui.scroll(-2500)
             pyautogui.scroll(-2500)
 
@@ -563,7 +565,7 @@ def deepL():
     global ventana_deepl
     
     if datetime.now().hour >= 17:
-        transparencia = 0.5
+        transparencia = 0.6
     else:
         transparencia = 0
     pasos = [
