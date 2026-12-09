@@ -128,6 +128,57 @@ def speed(simbolo, cantidad=1):
     pyautogui.press('space')
 
 
+def music_n_guitar(tecla, cantidad):
+
+    espera = 0.8
+
+    # Determinar dirección
+    direccion = 'right' if tecla in ['e', 'r'] else 'left'
+
+    # 1. Abrir menú
+    pyautogui.press('esc')
+    time.sleep(espera)
+
+    # 2. Presionar abajo 4 veces
+    for _ in range(4):
+        pyautogui.press('down')
+        time.sleep(espera)
+
+    # 3. Entrar al menú
+    pyautogui.press('enter')
+    time.sleep(1.5)
+
+    # 4. Ajustar volumen
+    if tecla in ['r', 'f']:
+        # Guitarra: bajar una posición
+        pyautogui.press('down')
+        time.sleep(espera)
+
+    # Izquierda o derecha según tecla y cantidad
+    for _ in range(cantidad):
+        pyautogui.press(direccion) 
+    time.sleep(espera)
+
+    if tecla in ['r', 'f']:
+        # Guitarra: subir una posición
+        pyautogui.press('up')
+        time.sleep(espera)
+
+    # 5. Salir del menú
+    pyautogui.press('esc')
+    time.sleep(espera)
+
+    # 6. Navegar hacia arriba cuatro veces
+    for _ in range(4):
+        pyautogui.press('up')
+        time.sleep(espera)
+
+    # 7. Confirmar
+    pyautogui.press('enter')
+    time.sleep(1)
+    pyautogui.press('enter')
+
+
 # ==========================================
 # KILL
 # ==========================================
@@ -151,6 +202,7 @@ def reset():
 # ==========================================
 # LISTENER DEL TECLADO
 # ==========================================
+
 
 
 def on_press(key):
@@ -179,7 +231,7 @@ def on_press(key):
         log(f"{tecla} - esperando direccion")
         return
 
-    # Seleccionar dirección y ejecutar
+    # Seleccionar dirección de velocidad
     if tecla in ['w', 's'] and direccion_pendiente is not None:
 
         direccion = '+' if tecla == 'w' else '-'
@@ -195,16 +247,25 @@ def on_press(key):
         direccion_pendiente = None
         return
 
-    # Kill
-    if tecla == 'k':
-        log("k - kill")
-        threading.Thread(target=kill, daemon=True).start()
+    # Ajustar volumen del juego o guitarra
+    if tecla in ['e', 'd', 'r', 'f'] and direccion_pendiente is not None:
+
+        log(f"{tecla.upper()} - {direccion_pendiente} niveles")
+
+        threading.Thread(
+            target=music_n_guitar,
+            args=(tecla, direccion_pendiente),
+            daemon=True
+        ).start()
+
+        direccion_pendiente = None
         return
 
-    # Reset
-    if tecla == 'r':
-        log("r - reset")
+    # Reset con K
+    if tecla == 'k':
+        log("k - reset")
         threading.Thread(target=reset, daemon=True).start()
+        direccion_pendiente = None
         return
 
 
