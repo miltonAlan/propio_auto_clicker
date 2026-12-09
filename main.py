@@ -227,7 +227,9 @@ def dial_out():
 
     pyautogui.hotkey('ctrl', 'c')
     time.sleep(0.1)
-
+    
+    volume_down(2)
+    
     for nombre, (x, y) in pasos:
         pyautogui.moveTo(x, y)
         pyautogui.click()
@@ -516,7 +518,7 @@ def close_call_audio():
             time.sleep(1)
             
         if nombre == "successfully":
-            time.sleep(0.3)
+            time.sleep(0.6)
             pyautogui.scroll(-2500)
             pyautogui.scroll(-2500)
 
@@ -561,9 +563,11 @@ def destruir_deepl():
         
 def deepL():
     global ventana_deepl
-    transparencia=0.5
-    # Destruir recuadro anterior si existe
-    # destruir_deepl()
+    
+    if datetime.now().hour >= 17:
+        transparencia = 0.6
+    else:
+        transparencia = 0
     pasos = [
         ("dead point click", (2679, 1066)),
         ("edge", (1531, 1063)),
@@ -574,8 +578,6 @@ def deepL():
     for nombre, (x, y) in pasos:
         pyautogui.moveTo(x, y)
 
-        # if nombre == "dead point inside edge":
-                
         if nombre == "3x click":
             time.sleep(0.1)
             destruir_deepl()
