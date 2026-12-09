@@ -1,17 +1,107 @@
-import subprocess
 
+import subprocess
 import pyautogui
 from pynput import keyboard
 from datetime import datetime
 import threading
 import time
-import threading
 import tkinter as tk
 import os
-import time
+import ctypes
+
+# ==========================================
+# VARIABLES GLOBALES
+# ==========================================
+
+ventana = None
+direccion_pendiente = None
+root = None
+
+
+# ==========================================
+# RECTANGULO NEGRO - F2
+# ==========================================
+
+def dont_pay_attention():
+    global ventana
+
+    if ventana is not None:
+        ventana.destroy()
+        ventana = None
+        log("Rectangulo negro destruido")
+        return
+
+    ventana = tk.Toplevel(root)
+    ventana.overrideredirect(True)
+    ventana.configure(bg="#000000")
+    ventana.geometry("374x565+1545+0")
+
+    ventana.update_idletasks()
+
+    # Obtener el identificador de la ventana principal real
+    hwnd = ctypes.windll.user32.GetAncestor(
+        ventana.winfo_id(), 2
+    )
+
+    # Estilos de Windows
+    GWL_EXSTYLE = -20
+    WS_EX_TOPMOST = 0x00000008
+    WS_EX_LAYERED = 0x00080000
+    WS_EX_TOOLWINDOW = 0x00000080
+
+    estilos = ctypes.windll.user32.GetWindowLongW(
+        hwnd, GWL_EXSTYLE
+    )
+
+    estilos |= WS_EX_TOPMOST | WS_EX_LAYERED | WS_EX_TOOLWINDOW
+
+    ctypes.windll.user32.SetWindowLongW(
+        hwnd, GWL_EXSTYLE, estilos
+    )
+
+    # Opacidad absoluta
+    ctypes.windll.user32.SetLayeredWindowAttributes(
+        hwnd, 0, 255, 0x02
+    )
+
+    # Forzar posición superior
+    HWND_TOPMOST = -1
+    SWP_NOMOVE = 0x0002
+    SWP_NOSIZE = 0x0001
+    SWP_SHOWWINDOW = 0x0040
+
+    def mantener_arriba():
+        if ventana is None:
+            return
+
+        ctypes.windll.user32.SetWindowPos(
+            hwnd,
+            HWND_TOPMOST,
+            0, 0, 0, 0,
+            SWP_NOMOVE | SWP_NOSIZE | SWP_SHOWWINDOW
+        )
+
+        ventana.after(500, mantener_arriba)
+
+    mantener_arriba()
+
+    log("Rectangulo negro creado")
+    
+def toggle_rectangulo():
+    dont_pay_attention()
+
+
+# ==========================================
+# LOG
+# ==========================================
 
 def log(action):
     print(f"[{datetime.now().strftime('%H:%M:%S')}] {action}")
+
+
+# ==========================================
+# SPEED
+# ==========================================
 
 def speed(simbolo, cantidad=1):
     espera = 0.8
@@ -37,10 +127,19 @@ def speed(simbolo, cantidad=1):
 
     pyautogui.press('space')
 
+
+# ==========================================
+# KILL
+# ==========================================
+
 def kill():
     comando = 'taskkill /f /im "Rocksmith2014.exe"'
     subprocess.run(comando, shell=True)
 
+
+# ==========================================
+# RESET
+# ==========================================
 
 def reset():
     os.system('taskkill /f /im "Rocksmith2014.exe"')
@@ -48,10 +147,19 @@ def reset():
 
     pyautogui.click(462, 1064)
 
-direccion_pendiente = None
+
+# ==========================================
+# LISTENER DEL TECLADO
+# ==========================================
+
 
 def on_press(key):
     global direccion_pendiente
+
+    # F2: mostrar / destruir rectangulo
+    if key == keyboard.Key.f2:
+        root.after(0, toggle_rectangulo)
+        return
 
     try:
         tecla = key.char.lower()
@@ -61,27 +169,28 @@ def on_press(key):
     # Incremento / decremento individual
     if tecla in ['+', '-']:
         log(f"{tecla} - secuencia simbolo")
-        speed(tecla)
+        threading.Thread(target=speed, args=(tecla,), daemon=True).start()
         direccion_pendiente = None
         return
 
-    # Seleccionar dirección
-    if tecla == 'w':
-        direccion_pendiente = '+'
-        log("W - esperando cantidad")
+    # Detectar primero la cantidad
+    if tecla in '123456789':
+        direccion_pendiente = int(tecla)
+        log(f"{tecla} - esperando direccion")
         return
 
-    if tecla == 's':
-        direccion_pendiente = '-'
-        log("S - esperando cantidad")
-        return
+    # Seleccionar dirección y ejecutar
+    if tecla in ['w', 's'] and direccion_pendiente is not None:
 
-    # Detectar número posterior
-    if direccion_pendiente is not None and tecla in '123456789':
-        cantidad = int(tecla)
+        direccion = '+' if tecla == 'w' else '-'
 
-        log(f"{direccion_pendiente} - {cantidad} niveles")
-        speed(direccion_pendiente, cantidad)
+        log(f"{direccion} - {direccion_pendiente} niveles")
+
+        threading.Thread(
+            target=speed,
+            args=(direccion, direccion_pendiente),
+            daemon=True
+        ).start()
 
         direccion_pendiente = None
         return
@@ -89,14 +198,26 @@ def on_press(key):
     # Kill
     if tecla == 'k':
         log("k - kill")
-        kill()
+        threading.Thread(target=kill, daemon=True).start()
         return
 
     # Reset
     if tecla == 'r':
         log("r - reset")
-        reset()
+        threading.Thread(target=reset, daemon=True).start()
         return
 
-with keyboard.Listener(on_press=on_press) as listener:
-    listener.join()
+
+# ==========================================
+# INICIO DEL PROGRAMA
+# ==========================================
+
+root = tk.Tk()
+root.withdraw()
+
+listener = keyboard.Listener(on_press=on_press)
+listener.start()
+
+log("Programa iniciado. F2 - Rectangulo negro")
+
+root.mainloop()
