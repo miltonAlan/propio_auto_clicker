@@ -226,8 +226,10 @@ def on_press(key):
         return
 
     # Detectar primero la cantidad
-    if tecla in '123456789':
+    if tecla in '0123456789':
         direccion_pendiente = int(tecla)
+        if direccion_pendiente == 0:
+            direccion_pendiente = 10
         log(f"{tecla} - esperando direccion")
         return
 
