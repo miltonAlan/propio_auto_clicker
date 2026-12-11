@@ -17,6 +17,27 @@ ventana = None
 direccion_pendiente = None
 root = None
 
+import pyautogui
+
+def mute_speaker():
+    pyautogui.press('volumemute')
+    log("SPEAKER MUTED / UNMUTED")
+
+import ctypes
+import os
+
+
+def apagar_windows():
+    respuesta = ctypes.windll.user32.MessageBoxW(
+        0,
+        "Apaga el ampli mmv",
+        "APAGADO DE WINDOWS",
+        0x40 | 0x01  # Icono información + botones OK/Cancel
+    )
+
+    if respuesta == 1:  # OK
+        os.system("shutdown /s /f /t 0")
+
 
 # ==========================================
 # RECTANGULO NEGRO - F2
@@ -208,14 +229,23 @@ def reset():
 def on_press(key):
     global direccion_pendiente
 
+    if key == keyboard.Key.f12:
+        apagar_windows()
+        return
+
     # F2: mostrar / destruir rectangulo
     if key == keyboard.Key.f2:
         root.after(0, toggle_rectangulo)
         return
 
+
     try:
         tecla = key.char.lower()
     except AttributeError:
+        return
+
+    if tecla == "'":
+        mute_speaker()
         return
 
     # Incremento / decremento individual
@@ -269,6 +299,7 @@ def on_press(key):
         threading.Thread(target=reset, daemon=True).start()
         direccion_pendiente = None
         return
+
 
 
 # ==========================================
