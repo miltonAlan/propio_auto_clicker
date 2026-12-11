@@ -228,7 +228,7 @@ def dial_out():
     pyautogui.hotkey('ctrl', 'c')
     time.sleep(0.1)
     
-    volume_down(2)
+    volume_down(-2)
     
     for nombre, (x, y) in pasos:
         pyautogui.moveTo(x, y)
@@ -359,6 +359,7 @@ def intro_ESP():
             pestaña = "2" if hora < 12 else "4"
 
             pyautogui.hotkey("ctrl", pestaña)
+            time.sleep(0.5)
             pyautogui.click(2503, 279)
            
     threading.Thread(
@@ -413,6 +414,7 @@ def intro_ENG():
             pestaña = "1" if hora < 12 else "3"
 
             pyautogui.hotkey("ctrl", pestaña)
+            time.sleep(0.5)
             pyautogui.click(2503, 279)
             
     threading.Thread(
