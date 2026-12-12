@@ -4,7 +4,8 @@ import pandas as pd
 import time
 from pynput import keyboard
 from datetime import datetime
-
+###############
+# parametros temporales zoom 50% y pegado lo mas posible a la derecha
 # copiar valor de dom # copy(parseFloat(document.querySelector(".result-multiplier").innerText))
 # new list copy([...document.querySelector("div.stats.dropdown .payouts-block").querySelectorAll("*")].map(e => e.innerText).filter(t => /^\d+(\.\d+)?x?$/.test(t)))
 
@@ -15,7 +16,7 @@ historial_distribucion = []
 bins = [0, 1.5, 2, 3, 5, 10, 20, 50, 100]
 
 def bet():
-    pyautogui.moveTo(2635, 555)
+    pyautogui.moveTo(1573, 734)
     pyautogui.click()
 
 def bet2():
@@ -27,29 +28,21 @@ def bet2():
 def data_intake():
     pasos = [
         ("dead point click", (3000, 1050)),
-        # ("Chrome", (2865, 1039)),
-        #("Chrome aviator", (1680, 980)),
-        ("label: Apuestas", (2665, 685)),
-        ("label: Anterior", (2787, 685)),
-        ("dev tools", (2865, 1039)),
-        #("dead point click", (1020, 750)),
-        # ("back to vscode", (500, 750)),
-       # ("Chrome icon", (314, 750)),
-        #("Chrome aviator", (1680, 980)),
+        ("label: Apuestas", (1589, 767)),
+        ("label: Anterior", (1656, 769)),
+        ("dev tools", (1735, 1006)),
     ]
 
     for nombre, (x, y) in pasos:
         pyautogui.moveTo(x, y)
         pyautogui.click()
-        # time.sleep(0.1)
                 
-        # Solo al entrar a DevTools
         if nombre == "dev tools":
-            time.sleep(0.5)
+            time.sleep(1)
             pyautogui.press("up")
             pyautogui.press("enter")
 
-    pyautogui.moveTo(1025, 400)
+    # pyautogui.moveTo(1025, 400)
 
 
 import pandas as pd
@@ -223,13 +216,13 @@ def on_press(key):
 
     try:
 
-        if key == keyboard.KeyCode.from_char('x'):
+        if key == keyboard.Key.f6:
             bet()
     
         if key == keyboard.KeyCode.from_char('c'):
             bet2()
 
-        if key == keyboard.Key.esc:
+        if key == keyboard.Key.f2:
         #if key == keyboard.KeyCode.from_char('z'):
             data_intake()
             texto = pyperclip.paste()
