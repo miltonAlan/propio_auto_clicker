@@ -1,245 +1,165 @@
 
 import soundcard as sc
 import numpy as np
-import warnings
+import threading
+import queue
 import time
+import warnings
 
-from scipy.signal import resample_poly, welch
 
-
-# ==================================================
+# ==========================================
 # CONFIGURACION
-# ==================================================
+# ==========================================
 
-FRECUENCIA = 48000
+SAMPLE_RATE = 48000
+BLOQUE_SEGUNDOS = 0.25
 
-DURACION_BLOQUE = 0.25
-
-UMBRAL_SONIDO = 0.008
-
+UMBRAL_RMS = 0.008
 SILENCIO_FINAL = 0.45
 
 DURACION_MINIMA_AVION = 2.5
 DURACION_MAXIMA_AVION = 4.5
 
-SIMILITUD_MINIMA = 0.93
 
+# ==========================================
+# VARIABLES INTERNAS
+# ==========================================
+
+_eventos_avion = queue.Queue()
+_detener = threading.Event()
+_thread_detector = None
+
+
+# Evita repetir advertencias de discontinuidad
 warnings.filterwarnings(
     "once",
-    message="data discontinuity in recording"
+    message=".*data discontinuity in recording.*"
 )
 
 
-# ==================================================
-# VARIABLES
-# ==================================================
+# ==========================================
+# DETECTOR INTERNO
+# ==========================================
 
-contador_avion = 0
-
-audio_actual = []
-
-tiempo_silencio = 0
-
-tiempo_evento = 0
-
-
-# ==================================================
-# CAPTURA DE WINDOWS
-# ==================================================
-
-speaker = sc.default_speaker()
-
-loopback = sc.get_microphone(
-    id=str(speaker.name),
-    include_loopback=True
-)
-
-
-# ==================================================
-# HUELLA DE AUDIO
-# ==================================================
-
-def obtener_huella(audio):
-
-    if audio.ndim > 1:
-        audio = np.mean(audio, axis=1)
-
-    if len(audio) < 100:
-        return None
-
-    audio = audio / (np.max(np.abs(audio)) + 1e-9)
-
-    audio = resample_poly(audio, 1, 3)
-
-    frecuencias, potencia = welch(
-        audio,
-        fs=16000,
-        nperseg=2048
-    )
-
-    bandas = np.geomspace(50, 7500, 128)
-
-    espectro = np.interp(
-        bandas,
-        frecuencias,
-        potencia
-    )
-
-    espectro = np.log1p(espectro * 1e8)
-
-    espectro /= np.linalg.norm(espectro) + 1e-9
-
-    segmentos = np.array_split(audio, 32)
-
-    envolvente = np.array([
-        np.sqrt(np.mean(segmento ** 2))
-        for segmento in segmentos
-    ])
-
-    envolvente /= np.linalg.norm(envolvente) + 1e-9
-
-    huella = np.concatenate([
-        espectro * 0.75,
-        envolvente * 0.25
-    ])
-
-    huella /= np.linalg.norm(huella) + 1e-9
-
-    return huella
-
-
-# ==================================================
-# PARAMETROS DE REFERENCIA DEL AVION
-# ==================================================
-
-# IMPORTANTE:
-# Sin una grabacion original no existe una huella
-# espectral real con la que comparar.
-#
-# Los siguientes filtros utilizan las caracteristicas
-# temporales conocidas de tus nueve muestras.
-
-
-# ==================================================
-# DETECTAR AVION
-# ==================================================
-
-def reconocer_avion(audio):
-
-    global contador_avion
-
-    audio = np.concatenate(audio, axis=0)
-
-    duracion = len(audio) / FRECUENCIA
-
-    # Filtro de duracion
-    if not (
-        DURACION_MINIMA_AVION
-        <= duracion
-        <= DURACION_MAXIMA_AVION
-    ):
-        return
-
-    huella = obtener_huella(audio)
-
-    if huella is None:
-        return
-
-    # No hay huella original almacenada.
-    # Se informa la deteccion por criterios temporales.
-
-    contador_avion += 1
-
-    hora = time.strftime("%H:%M:%S")
-
-    print(
-        f"[{hora}] POSIBLE AVION"
-        f" | Duracion: {duracion:.2f}s"
-        f" | Total: {contador_avion}"
-    )
-
-
-# ==================================================
-# MONITOREO PRINCIPAL
-# ==================================================
-
-def iniciar_detector():
-
-    global audio_actual
-    global tiempo_silencio
-    global tiempo_evento
-
-    print("=" * 55)
-    print("       DETECTOR DE SONIDO AVION")
-    print("=" * 55)
-
-    print(f"Dispositivo: {speaker.name}")
-
-    print(f"Frecuencia: {FRECUENCIA} Hz")
-
-    print("Estado: ESCUCHANDO INMEDIATAMENTE")
-
-    print("Filtro de duracion: 2.5 - 4.5 segundos")
-
-    print("Presiona CTRL+C para finalizar.")
-
-    print("=" * 55)
-
-    frames_bloque = int(
-        FRECUENCIA * DURACION_BLOQUE
-    )
+def _escuchar_audio():
 
     try:
+        speaker = sc.default_speaker()
+
+        loopback = sc.get_microphone(
+            id=str(speaker.name),
+            include_loopback=True
+        )
+
+        frames_bloque = int(SAMPLE_RATE * BLOQUE_SEGUNDOS)
+        frames_silencio = int(SAMPLE_RATE * SILENCIO_FINAL)
+
+        grabando_evento = False
+        frames_evento = 0
+        frames_silencio_actual = 0
 
         with loopback.recorder(
-            samplerate=FRECUENCIA
+            samplerate=SAMPLE_RATE
         ) as recorder:
 
-            while True:
+            while not _detener.is_set():
 
                 audio = recorder.record(
                     numframes=frames_bloque
                 )
 
-                volumen = np.sqrt(
-                    np.mean(audio ** 2)
+                audio = np.asarray(audio)
+
+                # Convertir estéreo a mono
+                if audio.ndim > 1:
+                    audio = np.mean(audio, axis=1)
+
+                # Calcular volumen RMS
+                rms = np.sqrt(
+                    np.mean(np.square(audio))
                 )
 
-                if volumen > UMBRAL_SONIDO:
+                if rms >= UMBRAL_RMS:
 
-                    audio_actual.append(audio)
+                    if not grabando_evento:
+                        grabando_evento = True
+                        frames_evento = 0
+                        frames_silencio_actual = 0
 
-                    tiempo_silencio = 0
+                    frames_evento += len(audio)
+                    frames_silencio_actual = 0
 
-                    tiempo_evento += DURACION_BLOQUE
+                elif grabando_evento:
 
-                elif audio_actual:
+                    # Contar el tiempo transcurrido del evento
+                    frames_evento += len(audio)
+                    frames_silencio_actual += len(audio)
 
-                    tiempo_silencio += DURACION_BLOQUE
+                    # Finalizar cuando se alcanza el silencio
+                    if frames_silencio_actual >= frames_silencio:
 
-                    tiempo_evento += DURACION_BLOQUE
+                        frames_sonido = (
+                            frames_evento - frames_silencio_actual
+                        )
 
-                    if tiempo_silencio >= SILENCIO_FINAL:
+                        duracion = frames_sonido / SAMPLE_RATE
 
-                        reconocer_avion(audio_actual)
+                        # Filtrar por duración
+                        if (
+                            DURACION_MINIMA_AVION
+                            <= duracion
+                            <= DURACION_MAXIMA_AVION
+                        ):
+                            _eventos_avion.put(True)
 
-                        audio_actual = []
+                        # Reiniciar para el siguiente sonido
+                        grabando_evento = False
+                        frames_evento = 0
+                        frames_silencio_actual = 0
 
-                        tiempo_silencio = 0
-
-                        tiempo_evento = 0
-
-    except KeyboardInterrupt:
-
-        print("\nMONITOREO FINALIZADO")
-
-        print(f"AVIONES DETECTADOS: {contador_avion}")
+    except Exception as error:
+        print(f"Error en detector de avion: {error}")
 
 
-# ==================================================
-# EJECUTAR
-# ==================================================
+# ==========================================
+# FUNCIONES EXPORTABLES
+# ==========================================
 
-if __name__ == "__main__":
+def iniciar_detector():
 
-    iniciar_detector()
+    global _thread_detector
+
+    if (
+        _thread_detector is not None
+        and _thread_detector.is_alive()
+    ):
+        return
+
+    _detener.clear()
+
+    _thread_detector = threading.Thread(
+        target=_escuchar_audio,
+        daemon=True
+    )
+
+    _thread_detector.start()
+
+
+def obtener_deteccion():
+
+    """
+    Devuelve:
+        True  = Se detectó un avión.
+        False = No hay detecciones pendientes.
+    """
+
+    try:
+        return _eventos_avion.get_nowait()
+
+    except queue.Empty:
+        return False
+
+
+def detener_detector():
+
+    _detener.set()
