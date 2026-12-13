@@ -4,6 +4,12 @@ import pandas as pd
 import time
 from pynput import keyboard
 from datetime import datetime
+from detectorSonidos import (
+    iniciar_detector,
+    obtener_deteccion,
+    detener_detector
+)
+
 ###############
 # parametros temporales zoom 50% y pegado lo mas posible a la derecha
 # copiar valor de dom # copy(parseFloat(document.querySelector(".result-multiplier").innerText))
@@ -191,19 +197,20 @@ def actualizar_distribucion():
     print(ultimas)
     print("\nGRAFICO DE JUGADAS")
     print("==================")
-
+    """
     for valor in historial:
 
         barras = "*" * max(1, int(valor * 2))
 
-        print(f"{barras:<40} {valor:.2f}x")
+        print(f"{barras:<40} {valor:.2f}x") 
+        """
     for i, patron in enumerate(historial_distribucion, 1):
         print(f"➜ {patron}")
         
-    print(
-        "Señal:",
-        señal
-    )
+   # print(
+    #    "Señal:",
+     #   señal
+    #)
 
 def log(action):
 
@@ -212,22 +219,27 @@ def log(action):
     )
 
 
+
+import threading
+import time
+
+
 def on_press(key):
 
     try:
 
         if key == keyboard.Key.f6:
             bet()
-    
+
         if key == keyboard.KeyCode.from_char('c'):
             bet2()
 
         if key == keyboard.Key.f2:
-        #if key == keyboard.KeyCode.from_char('z'):
+
             data_intake()
             texto = pyperclip.paste()
-            try:
 
+            try:
                 valor = float(texto)
 
                 historial.append(valor)
@@ -237,12 +249,74 @@ def on_press(key):
                 actualizar_distribucion()
 
             except:
-
                 print("No se pudo convertir:", texto)
 
     except Exception as e:
         print(e)
 
 
-with keyboard.Listener(on_press=on_press) as listener:
-    listener.join()
+# ============================
+# DETECTOR DE AVIONES
+# ============================
+
+def escuchar_aviones():
+
+    try:
+
+        while True:
+
+            if obtener_deteccion():
+
+                print("AVION DETECTADO")
+
+                data_intake()
+                texto = pyperclip.paste()
+
+                try:
+                    valor = float(texto)
+
+                    historial.append(valor)
+
+                    print(f"Nuevo dato: {valor}")
+
+                    actualizar_distribucion()
+
+                except:
+                    print("No se pudo convertir:", texto)
+
+            time.sleep(0.05)
+
+    except Exception as e:
+        print("Error detector:", e)
+
+
+# ============================
+# INICIAR DETECTOR
+# ============================
+
+iniciar_detector()
+
+thread_avion = threading.Thread(
+    target=escuchar_aviones,
+    daemon=True
+)
+
+thread_avion.start()
+
+print("Detector de aviones iniciado")
+
+
+# ============================
+# LISTENER DEL TECLADO
+# ============================
+
+try:
+
+    with keyboard.Listener(on_press=on_press) as listener:
+        listener.join()
+
+except KeyboardInterrupt:
+
+    print("Deteniendo detector...")
+
+    detener_detector()
