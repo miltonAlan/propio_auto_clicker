@@ -34,8 +34,8 @@ def bet2():
 def data_intake():
     pasos = [
         ("dead point click", (3000, 1050)),
-        ("label: Apuestas", (1589, 767)),
-        ("label: Anterior", (1656, 769)),
+        #("label: Apuestas", (1589, 767)),
+        #("label: Anterior", (1656, 769)),
         ("dev tools", (1735, 1006)),
     ]
 
@@ -44,7 +44,7 @@ def data_intake():
         pyautogui.click()
                 
         if nombre == "dev tools":
-            time.sleep(1)
+            #time.sleep(0.2)
             pyautogui.press("up")
             pyautogui.press("enter")
 
@@ -270,6 +270,7 @@ def escuchar_aviones():
                 print("AVION DETECTADO")
 
                 data_intake()
+                time.sleep(0.2)
                 texto = pyperclip.paste()
 
                 try:
