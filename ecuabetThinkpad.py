@@ -21,6 +21,23 @@ historial_distribucion = []
 # Rangos de distribución
 bins = [0, 1.5, 2, 3, 5, 10, 20, 50, 100]
 
+import tkinter as tk
+
+def destello_visual():
+    ventana = tk.Tk()
+    ventana.overrideredirect(True)
+    ventana.attributes("-topmost", True)
+    ventana.attributes("-alpha", 0.25)
+    ventana.configure(bg="#B8F5FF")
+
+    ancho = ventana.winfo_screenwidth()
+    alto = ventana.winfo_screenheight()
+
+    ventana.geometry(f"{ancho}x{alto}+0+0")
+
+    ventana.after(50, ventana.destroy)
+    ventana.mainloop()
+
 def rectangulo_negro():
     import tkinter as tk
 
@@ -37,7 +54,7 @@ def rectangulo_negro():
     ventana.overrideredirect(True)
     ventana.attributes("-topmost", True)
     ventana.configure(bg="black")
-    ventana.geometry("179x108+1705+154")
+    ventana.geometry("624x463+1243+141")
 
     rectangulo_negro.ventana = ventana
     ventana.update()
@@ -140,9 +157,6 @@ def actualizar_distribucion():
         else:
             break
 
-    # Si se repite 3 o más veces seguidas
-    if repeticiones >= 3:
-        winsound.Beep(1200, 400)  # Frecuencia 1200 Hz durante 400 ms
 
     # Mantener solo las últimas 10 distribuciones
     if len(historial_distribucion) > 10:
@@ -168,44 +182,21 @@ def actualizar_distribucion():
     # Esto NO predice Aviator.
     # Solo mide saturacion de bajas.
 
-    indice_big = 0
-
-
-    if racha_baja >= 5:
-        indice_big += 20
-
-    if probMenor >= 70:
-        indice_big += 20
-
-    if probBig < 10:
-        indice_big += 20
-
-    if mayores2 < menores2:
-        indice_big += 20
-
-
-    if indice_big > 70:
-        señal = "🟢 ZONA ESTADISTICA INTERESANTE"
-    
-    elif indice_big > 40:
-        señal = "🟡 POSIBLE CAMBIO DE DISTRIBUCION"
-
-    else:
-        señal = "🔴 SIN INDICIOS"
 
     # ============================
     # RESULTADO
     # ============================
 
-    print(
-        f"Ultimas {total} jugadas:"
-    )
+    #print(
+     #   f"Ultimas {total} jugadas:"
+    #)
 
+    for i, patron in enumerate(historial_distribucion, 1):
+        print(f"--> {patron}")
+    #destello_visual()
     print(ultimas)
     print("\nGRAFICO DE JUGADAS")
     print("==================")
-    for i, patron in enumerate(historial_distribucion, 1):
-        print(f"--> {patron}")
 
 def log(action):
 
@@ -223,7 +214,7 @@ def on_press(key):
         if key == keyboard.Key.f6:
             rectangulo_negro()
             
-        if key == keyboard.Key.f8:
+        if key == keyboard.KeyCode.from_char('+'):
             bet()
 
         if key == keyboard.Key.f2:
@@ -236,7 +227,7 @@ def on_press(key):
 
                 historial.append(valor)
 
-                print(f"Nuevo dato: {valor}")
+                # print(f"Nuevo dato: {valor}")
 
                 actualizar_distribucion()
 
@@ -254,7 +245,7 @@ def escuchar_aviones():
 
             if obtener_deteccion():
 
-                print("AVION DETECTADO")
+                #print("AVION DETECTADO")
 
                 data_intake()
                 time.sleep(0.2)
