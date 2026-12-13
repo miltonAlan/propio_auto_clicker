@@ -22,14 +22,8 @@ historial_distribucion = []
 bins = [0, 1.5, 2, 3, 5, 10, 20, 50, 100]
 
 def bet():
-    pyautogui.moveTo(1573, 734)
+    pyautogui.moveTo(1450, 677)
     pyautogui.click()
-
-def bet2():
-    pyautogui.moveTo(3115, 555)
-    pyautogui.click()
-
-
 
 def data_intake():
     pasos = [
@@ -44,12 +38,8 @@ def data_intake():
         pyautogui.click()
                 
         if nombre == "dev tools":
-            #time.sleep(0.2)
             pyautogui.press("up")
             pyautogui.press("enter")
-
-    # pyautogui.moveTo(1025, 400)
-
 
 import pandas as pd
 from datetime import datetime
@@ -60,10 +50,6 @@ def actualizar_distribucion():
 
     if len(historial) == 0:
         return
-
-    # ============================
-    # SOLO ULTIMAS 15 JUGADAS
-    # ============================
 
     ultimas = historial[-10:]
 
@@ -197,28 +183,14 @@ def actualizar_distribucion():
     print(ultimas)
     print("\nGRAFICO DE JUGADAS")
     print("==================")
-    """
-    for valor in historial:
-
-        barras = "*" * max(1, int(valor * 2))
-
-        print(f"{barras:<40} {valor:.2f}x") 
-        """
     for i, patron in enumerate(historial_distribucion, 1):
-        print(f"➜ {patron}")
-        
-   # print(
-    #    "Señal:",
-     #   señal
-    #)
+        print(f"--> {patron}")
 
 def log(action):
 
     print(
         f"[{datetime.now().strftime('%H:%M:%S')}] {action}"
     )
-
-
 
 import threading
 import time
@@ -227,12 +199,8 @@ import time
 def on_press(key):
 
     try:
-
-        if key == keyboard.Key.f6:
+        if key == keyboard.Key.f8:
             bet()
-
-        if key == keyboard.KeyCode.from_char('c'):
-            bet2()
 
         if key == keyboard.Key.f2:
 
@@ -253,11 +221,6 @@ def on_press(key):
 
     except Exception as e:
         print(e)
-
-
-# ============================
-# DETECTOR DE AVIONES
-# ============================
 
 def escuchar_aviones():
 
@@ -290,11 +253,6 @@ def escuchar_aviones():
     except Exception as e:
         print("Error detector:", e)
 
-
-# ============================
-# INICIAR DETECTOR
-# ============================
-
 iniciar_detector()
 
 thread_avion = threading.Thread(
@@ -305,11 +263,6 @@ thread_avion = threading.Thread(
 thread_avion.start()
 
 print("Detector de aviones iniciado")
-
-
-# ============================
-# LISTENER DEL TECLADO
-# ============================
 
 try:
 
