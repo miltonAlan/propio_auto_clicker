@@ -21,6 +21,27 @@ historial_distribucion = []
 # Rangos de distribución
 bins = [0, 1.5, 2, 3, 5, 10, 20, 50, 100]
 
+def rectangulo_negro():
+    import tkinter as tk
+
+    if hasattr(rectangulo_negro, "ventana"):
+        try:
+            rectangulo_negro.ventana.destroy()
+        except:
+            pass
+
+        del rectangulo_negro.ventana
+        return
+
+    ventana = tk.Tk()
+    ventana.overrideredirect(True)
+    ventana.attributes("-topmost", True)
+    ventana.configure(bg="black")
+    ventana.geometry("179x108+1705+154")
+
+    rectangulo_negro.ventana = ventana
+    ventana.update()
+
 def bet():
     pyautogui.moveTo(1450, 677)
     pyautogui.click()
@@ -199,6 +220,9 @@ import time
 def on_press(key):
 
     try:
+        if key == keyboard.Key.f6:
+            rectangulo_negro()
+            
         if key == keyboard.Key.f8:
             bet()
 
