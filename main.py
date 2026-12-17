@@ -650,9 +650,9 @@ def audios_health_check():
         
         if nombre == "brave":
             for i in range(1, 6):
+                time.sleep(1)
                 pyautogui.hotkey("ctrl", str(i))
                 pyautogui.hotkey("ctrl", "r")
-                time.sleep(0.5)
 
 def log(action):
     print(f"[{datetime.now().strftime('%H:%M:%S')}] {action}")
