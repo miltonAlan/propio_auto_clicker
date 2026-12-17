@@ -4,7 +4,14 @@ import pandas as pd
 import time
 from pynput import keyboard
 from datetime import datetime
+from detectorSonidos import (
+    iniciar_detector,
+    obtener_deteccion,
+    detener_detector
+)
 
+###############
+# parametros temporales zoom 50% y pegado lo mas posible a la derecha
 # copiar valor de dom # copy(parseFloat(document.querySelector(".result-multiplier").innerText))
 # new list copy([...document.querySelector("div.stats.dropdown .payouts-block").querySelectorAll("*")].map(e => e.innerText).filter(t => /^\d+(\.\d+)?x?$/.test(t)))
 
@@ -14,43 +21,63 @@ historial_distribucion = []
 # Rangos de distribución
 bins = [0, 1.5, 2, 3, 5, 10, 20, 50, 100]
 
+import tkinter as tk
+
+def destello_visual():
+    ventana = tk.Tk()
+    ventana.overrideredirect(True)
+    ventana.attributes("-topmost", True)
+    ventana.attributes("-alpha", 0.25)
+    ventana.configure(bg="#B8F5FF")
+
+    ancho = ventana.winfo_screenwidth()
+    alto = ventana.winfo_screenheight()
+
+    ventana.geometry(f"{ancho}x{alto}+0+0")
+
+    ventana.after(50, ventana.destroy)
+    ventana.mainloop()
+
+def rectangulo_negro():
+    import tkinter as tk
+
+    if hasattr(rectangulo_negro, "ventana"):
+        try:
+            rectangulo_negro.ventana.destroy()
+        except:
+            pass
+
+        del rectangulo_negro.ventana
+        return
+
+    ventana = tk.Tk()
+    ventana.overrideredirect(True)
+    ventana.attributes("-topmost", True)
+    ventana.configure(bg="black")
+    ventana.geometry("624x463+1243+141")
+
+    rectangulo_negro.ventana = ventana
+    ventana.update()
+
 def bet():
-    pyautogui.moveTo(2635, 555)
+    pyautogui.moveTo(1450, 677)
     pyautogui.click()
-
-def bet2():
-    pyautogui.moveTo(3115, 555)
-    pyautogui.click()
-
-
 
 def data_intake():
     pasos = [
         ("dead point click", (3000, 1050)),
-        # ("Chrome", (2865, 1039)),
-        #("Chrome aviator", (1680, 980)),
-        ("label: Apuestas", (2665, 685)),
-        ("label: Anterior", (2787, 685)),
-        ("dev tools", (2865, 1039)),
-        #("dead point click", (1020, 750)),
-        # ("back to vscode", (500, 750)),
-       # ("Chrome icon", (314, 750)),
-        #("Chrome aviator", (1680, 980)),
+        #("label: Apuestas", (1589, 767)),
+        #("label: Anterior", (1656, 769)),
+        ("dev tools", (1735, 1006)),
     ]
 
     for nombre, (x, y) in pasos:
         pyautogui.moveTo(x, y)
         pyautogui.click()
-        # time.sleep(0.1)
                 
-        # Solo al entrar a DevTools
         if nombre == "dev tools":
-            time.sleep(0.5)
             pyautogui.press("up")
             pyautogui.press("enter")
-
-    pyautogui.moveTo(1025, 400)
-
 
 import pandas as pd
 from datetime import datetime
@@ -61,10 +88,6 @@ def actualizar_distribucion():
 
     if len(historial) == 0:
         return
-
-    # ============================
-    # SOLO ULTIMAS 15 JUGADAS
-    # ============================
 
     ultimas = historial[-10:]
 
@@ -134,9 +157,6 @@ def actualizar_distribucion():
         else:
             break
 
-    # Si se repite 3 o más veces seguidas
-    if repeticiones >= 3:
-        winsound.Beep(1200, 400)  # Frecuencia 1200 Hz durante 400 ms
 
     # Mantener solo las últimas 10 distribuciones
     if len(historial_distribucion) > 10:
@@ -162,55 +182,21 @@ def actualizar_distribucion():
     # Esto NO predice Aviator.
     # Solo mide saturacion de bajas.
 
-    indice_big = 0
-
-
-    if racha_baja >= 5:
-        indice_big += 20
-
-    if probMenor >= 70:
-        indice_big += 20
-
-    if probBig < 10:
-        indice_big += 20
-
-    if mayores2 < menores2:
-        indice_big += 20
-
-
-    if indice_big > 70:
-        señal = "🟢 ZONA ESTADISTICA INTERESANTE"
-    
-    elif indice_big > 40:
-        señal = "🟡 POSIBLE CAMBIO DE DISTRIBUCION"
-
-    else:
-        señal = "🔴 SIN INDICIOS"
 
     # ============================
     # RESULTADO
     # ============================
 
-    print(
-        f"Ultimas {total} jugadas:"
-    )
+    #print(
+     #   f"Ultimas {total} jugadas:"
+    #)
 
+    for i, patron in enumerate(historial_distribucion, 1):
+        print(f"--> {patron}")
+    #destello_visual()
     print(ultimas)
     print("\nGRAFICO DE JUGADAS")
     print("==================")
-
-    for valor in historial:
-
-        barras = "*" * max(1, int(valor * 2))
-
-        print(f"{barras:<40} {valor:.2f}x")
-    for i, patron in enumerate(historial_distribucion, 1):
-        print(f"➜ {patron}")
-        
-    print(
-        "Señal:",
-        señal
-    )
 
 def log(action):
 
@@ -218,38 +204,88 @@ def log(action):
         f"[{datetime.now().strftime('%H:%M:%S')}] {action}"
     )
 
+import threading
+import time
+
 
 def on_press(key):
 
     try:
-
-        if key == keyboard.KeyCode.from_char('x'):
+        if key == keyboard.Key.f6:
+            rectangulo_negro()
+            
+        if key == keyboard.KeyCode.from_char('+'):
             bet()
-    
-        if key == keyboard.KeyCode.from_char('c'):
-            bet2()
 
-        if key == keyboard.Key.esc:
-        #if key == keyboard.KeyCode.from_char('z'):
+        if key == keyboard.Key.f2:
+
             data_intake()
             texto = pyperclip.paste()
-            try:
 
+            try:
                 valor = float(texto)
 
                 historial.append(valor)
 
-                print(f"Nuevo dato: {valor}")
+                # print(f"Nuevo dato: {valor}")
 
                 actualizar_distribucion()
 
             except:
-
                 print("No se pudo convertir:", texto)
 
     except Exception as e:
         print(e)
 
+def escuchar_aviones():
 
-with keyboard.Listener(on_press=on_press) as listener:
-    listener.join()
+    try:
+
+        while True:
+
+            if obtener_deteccion():
+
+                #print("AVION DETECTADO")
+
+                data_intake()
+                time.sleep(0.2)
+                texto = pyperclip.paste()
+
+                try:
+                    valor = float(texto)
+
+                    historial.append(valor)
+
+                    print(f"Nuevo dato: {valor}")
+
+                    actualizar_distribucion()
+
+                except:
+                    print("No se pudo convertir:", texto)
+
+            time.sleep(0.05)
+
+    except Exception as e:
+        print("Error detector:", e)
+
+iniciar_detector()
+
+thread_avion = threading.Thread(
+    target=escuchar_aviones,
+    daemon=True
+)
+
+thread_avion.start()
+
+print("Detector de aviones iniciado")
+
+try:
+
+    with keyboard.Listener(on_press=on_press) as listener:
+        listener.join()
+
+except KeyboardInterrupt:
+
+    print("Deteniendo detector...")
+
+    detener_detector()
