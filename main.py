@@ -68,6 +68,7 @@ def taking_call_audio():
         ("chrome", (200, 757)),
         ("inside again", (150, 660)),
         ("intake questions", (561, 510)),
+        ("reminder to ADD PARTICIPANT", (1324, 281)),
     ]
     
     reset_volume()
@@ -651,7 +652,7 @@ def audios_health_check():
             for i in range(1, 6):
                 pyautogui.hotkey("ctrl", str(i))
                 pyautogui.hotkey("ctrl", "r")
-                time.sleep(0.3)
+                time.sleep(0.5)
 
 def log(action):
     print(f"[{datetime.now().strftime('%H:%M:%S')}] {action}")
