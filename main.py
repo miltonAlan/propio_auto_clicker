@@ -67,8 +67,8 @@ def taking_call_audio():
         ("dead point click", (2679, 1066)),
         ("chrome", (200, 757)),
         ("inside again", (150, 660)),
-        ("intake questions", (561, 510)),
         ("reminder to ADD PARTICIPANT", (1324, 281)),
+        ("intake questions", (561, 510)),
     ]
     
     reset_volume()
